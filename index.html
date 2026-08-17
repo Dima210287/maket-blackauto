@@ -1,0 +1,561 @@
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<!--
+THESIS: Кузовной ремонт продаётся не витриной, а документом. Страница — заказ-наряд,
+который цех подписывает с клиентом: цена, нормо-часы и срок стоят на первом экране.
+Отказ от категорийного тёмного гаража с оранжевым акцентом и «оставьте заявку».
+OWN-WORLD: Жёлтый слой копирки под всей рабочей зоной, типографская чёрная краска бланка,
+печатные линейки вместо теней, синяя шариковая ручка для всего живого, красный штамп для
+отметок. Плоско, без теней и скруглений — это печать, а не карточки.
+STORY: Помял машину → тыкает деталь на схеме → видит строку, нормо-часы и сумму → верит,
+что цену не поменяют → записывается на осмотр.
+FIRST VIEWPORT: Шапка бланка, под ней разворот: слева схема кузова сверху с кликабельными
+деталями, справа таблица наряда. Клик вписывает строку синей ручкой, итог и срок
+пересчитываются. Кнопка записи — в подвале бланка, справа от итога.
+FORM: Заказ-наряд, кандидат 3 из семи. Seed 45df3720.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заказ-наряд BlackAuto</title>
+<style>
+:root{
+  --form:#F5C518;        /* жёлтый слой копирки — держит рабочую зону */
+  --form-deep:#E0B00C;   /* линовка по жёлтому */
+  --stock:#E7E7E2;       /* белый экземпляр */
+  --stock-2:#D8D8D2;
+  --print:#14130F;       /* типографская краска бланка */
+  --print-2:#574A0E;     /* вторичный текст по жёлтому, взят из тона бланка */
+  --print-3:#4A4A42;     /* вторичный по бумаге */
+  --pen:#1A3FD0;         /* синяя шариковая — всё заполненное вживую */
+  --pen-soft:#5C79E0;
+  --stamp:#C3322A;       /* штамп: линии и штриховка */
+  --stamp-txt:#A82A22;   /* штамп в тексте — 5,6:1 по бумаге */
+  --rule:#14130F;
+  --cond:"Avenir Next Condensed","Helvetica Neue Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--stock);color:var(--print);font-family:var(--body);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--pen);color:#fff}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+a{color:var(--pen)}
+p{margin:0}
+h1,h2,h3{margin:0;font-family:var(--cond);font-weight:700;text-wrap:balance;letter-spacing:.01em}
+
+.sheet{max-width:1120px;margin:0 auto;background:var(--stock);
+  border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+.pad{padding:0 clamp(16px,3vw,34px)}
+.rule{border-top:1px solid var(--rule)}
+.rule-2{border-top:2px solid var(--rule)}
+
+/* ---------- полоса макета ---------- */
+.strip{background:var(--print);color:var(--stock);font-family:var(--mono);font-size:13px;
+  letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  justify-content:center;padding:8px 16px;text-align:center}
+.strip button{font:inherit;cursor:pointer;border:1px solid var(--form);background:transparent;
+  color:var(--form);padding:4px 12px;letter-spacing:.06em}
+.strip button:hover{background:var(--form);color:var(--print)}
+
+/* ---------- шапка бланка ---------- */
+.head{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;padding-block:22px}
+.mark{font-family:var(--cond);font-size:clamp(30px,4.6vw,46px);font-weight:700;
+  letter-spacing:-.015em;line-height:.95;text-transform:uppercase}
+.mark b{font-weight:700}
+.mark span{color:var(--pen)}
+.doc{font-family:var(--mono);font-size:13px;color:var(--print-3);margin-top:8px;letter-spacing:.04em}
+.head-tel{text-align:right;font-family:var(--mono)}
+.head-tel a{font-size:clamp(17px,2.4vw,22px);font-weight:700;text-decoration:none;
+  color:var(--pen);white-space:nowrap;letter-spacing:-.01em}
+.head-tel small{display:block;font-size:12px;color:var(--print-3);letter-spacing:.08em;margin-top:3px}
+
+/* ---------- листы наряда: структура сайта ---------- */
+.sheets{padding-block:15px}
+.sheets .cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--print-3)}
+.sheets ol{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;
+  gap:7px 24px;font-family:var(--mono);font-size:13px;letter-spacing:.03em;
+  color:var(--print-3)}
+.sheets li[aria-current]{color:var(--print);font-weight:700}
+.sheets li[aria-current] em{font-style:normal;font-weight:400;color:var(--pen)}
+
+/* ---------- заголовок документа ---------- */
+.title{padding-block:26px 22px}
+.title h1{font-size:clamp(28px,5vw,54px);line-height:1.02;text-transform:uppercase;max-width:16ch}
+.title p{margin-top:14px;max-width:56ch;font-size:17px;color:var(--print-3)}
+
+/* ---------- рабочая зона: жёлтый бланк ---------- */
+.work{background:var(--form);color:var(--print);border-top:2px solid var(--rule);
+  border-bottom:2px solid var(--rule)}
+.work-grid{display:grid;grid-template-columns:minmax(280px,.85fr) 1fr}
+.diagram{padding:22px clamp(14px,2.4vw,26px) 26px;border-right:1px solid var(--rule)}
+.order{padding:22px clamp(14px,2.4vw,26px) 26px;display:flex;flex-direction:column}
+@media (max-width:860px){
+  .work-grid{grid-template-columns:1fr}
+  .diagram{border-right:0;border-bottom:1px solid var(--rule)}
+}
+.lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--print-2)}
+.diagram svg{display:block;width:100%;max-width:330px;margin:14px auto 0;height:auto}
+.hint{font-size:13.5px;color:var(--print-2);margin-top:14px;text-align:center;max-width:34ch;
+  margin-inline:auto}
+
+.panel{fill:var(--form);stroke:var(--print);stroke-width:1.6;cursor:pointer;
+  transition:fill .16s ease-out}
+.panel:hover{fill:#FBDB6A}
+.panel[aria-pressed="true"]{fill:url(#hatch);stroke-width:2.6}
+.glass{fill:#E7D08A;stroke:var(--print);stroke-width:1.2;opacity:.55}
+.outline{fill:none;stroke:var(--print);stroke-width:2.4}
+.pnum{font-family:var(--mono);font-size:11.5px;fill:var(--print-2);pointer-events:none;
+  text-anchor:middle;dominant-baseline:middle}
+.panel[aria-pressed="true"]+.pnum{fill:var(--stamp);font-weight:700}
+
+/* ---------- таблица наряда ---------- */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--print-2);text-align:left;padding:0 0 7px;border-bottom:1.5px solid var(--rule);
+  font-weight:400}
+thead th.n,tbody td.n{text-align:right}
+tbody td{padding:9px 0;border-bottom:1px solid var(--form-deep);vertical-align:top}
+tbody td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{color:var(--pen)}
+tbody tr td:first-child{font-weight:600}
+tbody td small{display:block;font-weight:400;font-size:12.5px;color:var(--print-2);margin-top:2px}
+tbody tr.in td{animation:write .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes write{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+.empty td{color:var(--print-2);font-style:italic;padding:22px 0;border-bottom:1px solid var(--form-deep)}
+
+.totals{margin-top:auto;padding-top:16px}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:5px 0}
+.trow .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--print-2)}
+.trow .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;color:var(--pen)}
+.grand{border-top:2px solid var(--rule);margin-top:8px;padding-top:12px}
+.grand .k{font-family:var(--cond);font-size:17px;letter-spacing:0;text-transform:uppercase;
+  color:var(--print);font-weight:700}
+.grand .v{font-size:clamp(24px,3.6vw,34px);font-weight:700;color:var(--pen);letter-spacing:-.02em}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:inherit;font-family:var(--cond);font-size:16px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.02em;cursor:pointer;padding:13px 24px;border:2px solid var(--print);
+  background:var(--print);color:var(--form);text-decoration:none;display:inline-block}
+.btn:hover{background:var(--pen);border-color:var(--pen);color:#fff}
+.btn-g{background:transparent;color:var(--print)}
+.btn-g:hover{background:var(--print);color:var(--form);border-color:var(--print)}
+.clr{font:inherit;font-family:var(--mono);font-size:13px;background:none;border:0;
+  color:var(--print-2);cursor:pointer;text-decoration:underline;padding:4px 0;letter-spacing:.04em}
+.disclaim{font-size:13.5px;color:var(--print-2);margin-top:12px;max-width:46ch}
+
+/* ---------- секции документа ---------- */
+.sec{padding-block:34px}
+.sec h2{font-size:clamp(21px,2.9vw,30px);text-transform:uppercase}
+.sec>p.intro{margin-top:10px;color:var(--print-3);max-width:62ch}
+
+.ops{margin-top:20px;border-top:1px solid var(--rule)}
+.op{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;
+  padding:13px 0;border-bottom:1px solid var(--stock-2)}
+.op .i{font-family:var(--mono);font-size:12.5px;color:var(--stamp-txt);font-weight:700}
+.op h3{font-family:var(--body);font-size:16px;font-weight:600}
+.op p{font-size:14px;color:var(--print-3);margin-top:3px;max-width:62ch}
+.op .h{font-family:var(--mono);font-size:13px;color:var(--print-3);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+
+.two{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:20px}
+.sign{border:1px solid var(--rule);padding:18px}
+.sign .who{display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  border-bottom:1px solid var(--stock-2);padding-bottom:9px;margin-bottom:11px}
+.sign .who b{font-family:var(--cond);font-size:17px;text-transform:uppercase}
+.sign .who span{font-family:var(--mono);font-size:11.5px;color:var(--print-3)}
+.sign q{quotes:"«" "»";font-size:15px;color:var(--print)}
+.sign .pen{font-family:var(--mono);font-size:12px;color:var(--pen);margin-top:12px;letter-spacing:.05em}
+
+.qa{margin-top:18px;border-top:1px solid var(--rule)}
+.qa details{border-bottom:1px solid var(--stock-2)}
+.qa summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:16px;list-style:none;
+  display:flex;gap:16px;justify-content:space-between;align-items:baseline}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";font-family:var(--mono);color:var(--stamp-txt);font-size:18px}
+.qa details[open] summary::after{content:"–"}
+.qa .a{padding:0 0 16px;color:var(--print-3);max-width:68ch;font-size:15px}
+
+.hire{background:var(--print);color:var(--stock);padding:28px clamp(16px,3vw,34px);
+  margin-top:8px}
+.hire h2{color:var(--form)}
+.hire p{color:#BDBDB6;margin-top:11px;max-width:56ch}
+.hire ul{margin:15px 0 0;padding-left:19px;color:#BDBDB6;font-size:15px}
+.hire li{margin:5px 0}
+.hire li b{color:var(--stock)}
+.hire .btn{margin-top:17px;background:var(--form);border-color:var(--form);color:var(--print)}
+.hire .btn:hover{background:var(--stock);border-color:var(--stock)}
+
+.foot{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  padding-block:30px}
+.foot dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--print-3)}
+.foot dd{margin:4px 0 15px;font-size:16px}
+.foot dd a{text-decoration:none;font-family:var(--mono);font-weight:700}
+.fform label{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--print-3);margin-bottom:4px}
+.fform input,.fform textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);
+  background:var(--stock);color:var(--print);font:inherit;font-size:15px;margin-bottom:13px;
+  border-radius:0}
+.fform input:focus,.fform textarea:focus{border-color:var(--pen);color:var(--pen)}
+.fform .btn{width:100%;text-align:center}
+.tail{border-top:2px solid var(--rule);padding-block:16px;display:flex;flex-wrap:wrap;
+  gap:8px 22px;justify-content:space-between;font-family:var(--mono);font-size:12.5px;
+  color:var(--print-3);letter-spacing:.04em}
+
+/* ---------- пояснения на полях ---------- */
+.note{display:none;margin:14px 0 0;padding:13px 15px;border:1px dashed var(--stamp-txt);
+  color:var(--stamp-txt);font-size:13.5px;line-height:1.5;background:transparent}
+.note b{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  display:block;margin-bottom:5px}
+body.seo .note{display:block}
+.work .note{border-color:var(--print);color:var(--print)}
+.hire .note{border-color:var(--form);color:var(--form)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="strip">
+  <span>МАКЕТ ДЛЯ BLACKAUTO · подготовил Дмитрий · пример, а не готовый сайт</span>
+  <button id="t" aria-pressed="false">Показать пояснения</button>
+</div>
+
+<div class="sheet">
+
+  <div class="pad head">
+    <div>
+      <div class="mark"><b>BLACK</b><span>AUTO</span></div>
+      <div class="doc">Центр кузовного ремонта · Омск, 6-я Ленинградская, 2/2</div>
+    </div>
+    <div class="head-tel">
+      <a href="tel:+79831130715">+7 983 113-07-15</a>
+      <small>ПН–СБ 9:00–19:00</small>
+    </div>
+  </div>
+
+  <div class="pad sheets rule">
+    <span class="cap">Листы наряда · страницы сайта</span>
+    <ol>
+      <li aria-current="page">01 Кузовной ремонт <em>— этот лист</em></li>
+      <li>02 Покраска</li>
+      <li>03 Полировка</li>
+      <li>04 Сварка и геометрия</li>
+      <li>05 Наши работы</li>
+      <li>06 Вакансии</li>
+    </ol>
+    <div class="note"><b>Зачем так</b>Поиск ранжирует страницы, а не сайты: одна страница
+      не может стоять сразу по «кузовной ремонт Омск» и «покраска авто Омск». Поэтому под
+      каждый запрос — свой лист, собранный по этой же форме. Здесь показан лист 01.</div>
+  </div>
+
+  <div class="pad title rule-2">
+    <h1>Заказ-наряд<br>на кузовной ремонт</h1>
+    <p>Отметьте повреждённые детали на схеме — увидите работы, нормо-часы, сумму и срок
+      до того, как позвоните. Осмотр и точный расчёт в цехе — бесплатно.</p>
+    <div class="note"><b>Зачем так</b>Вся ниша прячет цену за «оставьте заявку — перезвоним».
+      Главный страх клиента при этом — что назовут одну сумму, а возьмут другую. Документ,
+      который считает при нём, снимает этот страх раньше, чем начнётся разговор о цене.</div>
+  </div>
+
+  <div class="work">
+    <div class="work-grid">
+
+      <div class="diagram">
+        <span class="lbl">Схема кузова · вид сверху</span>
+        <svg viewBox="0 0 320 600" role="group" aria-label="Схема кузова: выберите повреждённые детали">
+          <defs>
+            <pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <rect width="7" height="7" fill="#FBDB6A"></rect>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#C3322A" stroke-width="2.4"></line>
+            </pattern>
+          </defs>
+          <rect class="outline" x="56" y="28" width="208" height="544" rx="42"></rect>
+
+          <rect class="panel" data-p="bamper-p" x="66" y="36" width="188" height="46" rx="18"></rect>
+          <text class="pnum" x="160" y="59">1</text>
+
+          <rect class="panel" data-p="krylo-pl" x="62" y="88" width="46" height="86"></rect>
+          <text class="pnum" x="85" y="131">2</text>
+          <rect class="panel" data-p="kapot" x="112" y="88" width="96" height="86"></rect>
+          <text class="pnum" x="160" y="131">3</text>
+          <rect class="panel" data-p="krylo-pp" x="212" y="88" width="46" height="86"></rect>
+          <text class="pnum" x="235" y="131">4</text>
+
+          <rect class="glass" x="112" y="180" width="96" height="38" rx="6"></rect>
+
+          <rect class="panel" data-p="dver-pl" x="62" y="180" width="46" height="92"></rect>
+          <text class="pnum" x="85" y="226">5</text>
+          <rect class="panel" data-p="dver-pp" x="212" y="180" width="46" height="92"></rect>
+          <text class="pnum" x="235" y="226">6</text>
+
+          <rect class="panel" data-p="krysha" x="112" y="224" width="96" height="118"></rect>
+          <text class="pnum" x="160" y="283">7</text>
+
+          <rect class="panel" data-p="dver-zl" x="62" y="278" width="46" height="92"></rect>
+          <text class="pnum" x="85" y="324">8</text>
+          <rect class="panel" data-p="dver-zp" x="212" y="278" width="46" height="92"></rect>
+          <text class="pnum" x="235" y="324">9</text>
+
+          <rect class="glass" x="112" y="348" width="96" height="38" rx="6"></rect>
+
+          <rect class="panel" data-p="krylo-zl" x="62" y="376" width="46" height="94"></rect>
+          <text class="pnum" x="85" y="423">10</text>
+          <rect class="panel" data-p="bagazhnik" x="112" y="392" width="96" height="78"></rect>
+          <text class="pnum" x="160" y="431">11</text>
+          <rect class="panel" data-p="krylo-zp" x="212" y="376" width="46" height="94"></rect>
+          <text class="pnum" x="235" y="423">12</text>
+
+          <rect class="panel" data-p="bamper-z" x="66" y="476" width="188" height="52" rx="18"></rect>
+          <text class="pnum" x="160" y="502">13</text>
+        </svg>
+        <p class="hint">Нажмите на деталь — она отметится штриховкой, а строка впишется в наряд справа.</p>
+        <div class="note"><b>Зачем так</b>Кузовной ремонт считается по деталям — так работают
+          и цех, и страховая. Схема говорит на языке, который клиент уже видел в акте осмотра,
+          и превращает «сколько это стоит» из переписки в один клик.</div>
+      </div>
+
+      <div class="order">
+        <span class="lbl">Наряд №<span class="mono" id="num">0000</span> от <span id="date">—</span></span>
+        <table>
+          <thead><tr>
+            <th>Деталь и работы</th><th class="n">Н/ч</th><th class="n">Сумма</th>
+          </tr></thead>
+          <tbody id="rows">
+            <tr class="empty"><td colspan="3">Детали не выбраны. Отметьте повреждения на схеме слева.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="totals">
+          <div class="trow"><span class="k">Деталей в наряде</span><span class="v" id="cnt">0</span></div>
+          <div class="trow"><span class="k">Нормо-часов</span><span class="v" id="nh">0,0</span></div>
+          <div class="trow"><span class="k">Срок в цехе</span><span class="v" id="days">—</span></div>
+          <div class="trow grand"><span class="k">Итого</span><span class="v" id="sum">0 ₽</span></div>
+          <div class="act">
+            <a class="btn" href="#zapis">Записаться на осмотр</a>
+            <a class="btn btn-g" href="tel:+79831130715">Позвонить в цех</a>
+          </div>
+          <button class="clr" id="clr" type="button">Очистить наряд</button>
+          <p class="disclaim">Расчёт предварительный: цена зависит от глубины повреждения
+            и того, ремонтируется деталь или меняется. Точная сумма — после осмотра, до начала работ.</p>
+          <div class="note"><b>Зачем так</b>Живой пересчёт — это и есть продающая часть. Клиент
+            уходит со страницы не с ощущением «надо звонить и выяснять», а с цифрой и сроком.
+            Цены здесь рыночный ориентир, перед публикацией проставим ваши.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="pad sec">
+    <h2>Порядок работ по наряду</h2>
+    <p class="intro">Восемь операций в том порядке, в каком машина проходит цех. Нормо-часы
+      считаются по этой же последовательности — она не наша выдумка, а то, как устроен ремонт.</p>
+    <div class="ops">
+      <div class="op"><span class="i">01</span><div><h3>Приёмка и дефектовка</h3>
+        <p>Смотрим машину вместе с вами, определяем: деталь ремонтируется или меняется.</p></div><span class="h">0,5 н/ч</span></div>
+      <div class="op"><span class="i">02</span><div><h3>Разборка узла</h3>
+        <p>Снимаем повреждённые элементы, оцениваем скрытые повреждения под ними.</p></div><span class="h">0,5–2 н/ч</span></div>
+      <div class="op"><span class="i">03</span><div><h3>Жестяные и сварочные работы</h3>
+        <p>Рихтовка, вытяжка, переварка. При необходимости — восстановление геометрии.</p></div><span class="h">1–8 н/ч</span></div>
+      <div class="op"><span class="i">04</span><div><h3>Подготовка и грунт</h3>
+        <p>Шпатлевание, шлифовка по возрастанию абразива, грунт, повторная шлифовка.</p></div><span class="h">1,5–3 н/ч</span></div>
+      <div class="op"><span class="i">05</span><div><h3>Подбор цвета по коду</h3>
+        <p>Подбираем по коду краски вашего автомобиля, делаем выкрас пробника и сверяем
+          при дневном свете — до того, как красить.</p></div><span class="h">0,5 н/ч</span></div>
+      <div class="op"><span class="i">06</span><div><h3>Покраска в камере</h3>
+        <p>База и лак в камере с контролем температуры. Переход на соседнюю деталь растушёвывается.</p></div><span class="h">1,5–3 н/ч</span></div>
+      <div class="op"><span class="i">07</span><div><h3>Сборка и полировка</h3>
+        <p>Ставим элементы на место, полируем переход, выставляем зазоры.</p></div><span class="h">1–2 н/ч</span></div>
+      <div class="op"><span class="i">08</span><div><h3>Выдача</h3>
+        <p>Принимаете работу при дневном свете, до подписи наряда.</p></div><span class="h">0,5 н/ч</span></div>
+    </div>
+    <div class="note"><b>Зачем так</b>Нумерация здесь не украшение: это реальная
+      последовательность, по которой считаются нормо-часы. Поиск читает такие блоки как
+      пошаговый процесс, и они чаще других попадают в быстрые ответы Яндекса.</div>
+  </div>
+
+  <div class="pad sec rule">
+    <h2>Подписи клиентов</h2>
+    <p class="intro">Отзывы из карточки в 2ГИС — ⭐5,0 по 28 отзывам.</p>
+    <div class="two">
+      <div class="sign">
+        <div class="who"><b>Вячеслав Крипак</b><span>10 августа</span></div>
+        <q>Делал тут покраску — всё сделали быстро и аккуратно. Цвет лёг идеально, машина
+          выглядит как новая. Ребята вежливые, цены адекватные. Остался доволен.</q>
+        <div class="pen">Наряд закрыт · работы приняты</div>
+      </div>
+      <div class="sign">
+        <div class="who"><b>Валерий Кищенко</b><span>10 августа</span></div>
+        <q>Отдавал ребятам на переварку и замену заднего крыла bmw e34. Сделали быстро
+          и качественно, отдельно хотелось бы отметить подход мастера.</q>
+        <div class="pen">Наряд закрыт · работы приняты</div>
+      </div>
+    </div>
+    <div class="note"><b>Зачем так</b>Отзывы должны лежать на вашем сайте, а не только в 2ГИС.
+      В справочнике вас показывают среди сорока других, и кого назовут — решает их рейтинг.
+      На своей странице отзыв работает только на вас, и именно его цитирует нейропоиск.</div>
+  </div>
+
+  <div class="pad sec rule">
+    <h2>Часто спрашивают</h2>
+    <div class="qa">
+      <details open><summary>Сколько стоит покрасить бампер в Омске?</summary>
+        <div class="a">Ремонт и покраска бампера — от 8 900 ₽, вместе со снятием, подготовкой
+          и подбором цвета по коду краски. Точную сумму называем после осмотра, обычно в тот же
+          день, и работы начинаем только после того, как вы согласовали наряд.</div></details>
+      <details><summary>Сколько дней машина будет в цехе?</summary>
+        <div class="a">Одна деталь — от одного до двух дней. Две-три детали — до четырёх дней.
+          Ремонт после ДТП с восстановлением геометрии — от пяти дней. Срок называем на осмотре
+          и вписываем в наряд.</div></details>
+      <details><summary>Будет ли видно переход краски на соседнюю деталь?</summary>
+        <div class="a">Нет. Цвет подбираем по коду краски вашего автомобиля, делаем выкрас
+          пробника и сверяем при дневном свете до начала покраски. Красим в камере
+          с контролем температуры, переход растушёвывается и полируется.</div></details>
+      <details><summary>Можно ли отремонтировать деталь, а не менять?</summary>
+        <div class="a">Чаще всего да, и это заметно дешевле замены. Решаем на дефектовке
+          и показываем вам обе цифры — ремонт и замену, — чтобы выбор был ваш.</div></details>
+      <details><summary>Работаете по страховому направлению?</summary>
+        <div class="a">Да. Привозите направление от страховой — посчитаем по нему
+          и согласуем объём работ.</div></details>
+    </div>
+    <div class="note"><b>Зачем так — это блок под ИИ-поиск</b>Когда человек спрашивает Алису
+      или нейропоиск «сколько стоит покрасить бампер в Омске», ответ собирается из страниц,
+      где на этот вопрос отвечено прямо — с цифрой и городом. Рекламу нейросети не показывают
+      вообще: туда нельзя занести деньгами, можно только попасть текстом. Заголовок здесь —
+      дословно вопрос человека, первая фраза — сразу ответ.</div>
+  </div>
+
+  <div class="hire">
+    <h2>Требуются в цех</h2>
+    <p>Работы больше, чем рук. Ищем мастеров, которые умеют делать так, чтобы переход
+      было не найти.</p>
+    <ul>
+      <li><b>Автомаляр</b> — камера, компьютерный подбор, материалы за счёт цеха</li>
+      <li><b>Жестянщик-рихтовщик</b> — сварка, вытяжка, работа со сложной геометрией</li>
+      <li>Сдельная оплата, стабильный поток машин, официальное оформление</li>
+    </ul>
+    <a class="btn" href="tel:+79831130715">Позвонить и обсудить</a>
+    <div class="note"><b>Зачем так — это про ваше узкое место</b>Мастер тоже смотрит контору
+      в поиске, прежде чем идти работать. Сейчас он находит визитку с десятью оценками
+      и ничего больше. Эта страница работает на найм с первого месяца — ещё до того,
+      как сайт начнёт приводить клиентов.</div>
+  </div>
+
+  <div class="pad sec" id="zapis">
+    <h2>Запись на осмотр</h2>
+    <p class="intro">Осмотр и расчёт — бесплатно, занимает 15 минут. Записываться заранее
+      не обязательно, но так вы не будете ждать.</p>
+    <div class="two">
+      <dl class="foot">
+        <div><dt>Телефон цеха</dt><dd><a href="tel:+79831130715">+7 983 113-07-15</a></dd>
+          <dt>Второй телефон</dt><dd><a href="tel:+79136677479">+7 913 667-74-79</a></dd></div>
+        <div><dt>Адрес</dt><dd>Омск, 6-я Ленинградская, 2/2</dd>
+          <dt>Часы работы</dt><dd>ПН–СБ, 9:00–19:00</dd>
+          <dt>Мессенджеры</dt><dd>WhatsApp и Telegram по номеру цеха</dd></div>
+      </dl>
+      <form class="fform" onsubmit="event.preventDefault();this.querySelector('.btn').textContent='Записаны — перезвоним'">
+        <label for="n">Имя</label><input id="n" placeholder="Как к вам обращаться">
+        <label for="p">Телефон</label><input id="p" type="tel" placeholder="+7">
+        <label for="c">Марка и что повреждено</label>
+        <textarea id="c" rows="3" placeholder="Например: Toyota Camry, заднее крыло и бампер"></textarea>
+        <button class="btn" type="submit">Записаться на осмотр</button>
+      </form>
+    </div>
+    <div class="note"><b>Зачем так</b>Адрес, телефон и часы — обычным текстом, а не картинкой:
+      по ним поиск связывает сайт с карточками в 2ГИС и Яндекс.Картах, и вы начинаете
+      показываться по запросам с районом и «рядом со мной».</div>
+  </div>
+
+  <div class="pad tail">
+    <span>BlackAuto · центр кузовного ремонта · Омск</span>
+    <span>+7 983 113-07-15</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var P={
+    "bamper-p":["Бампер передний","ремонт, подготовка, покраска",4.5,8900],
+    "krylo-pl":["Крыло переднее левое","рихтовка, подготовка, покраска",5,9800],
+    "kapot":["Капот","рихтовка, подготовка, покраска",6,12400],
+    "krylo-pp":["Крыло переднее правое","рихтовка, подготовка, покраска",5,9800],
+    "dver-pl":["Дверь передняя левая","ремонт, подготовка, покраска",5.5,10600],
+    "dver-pp":["Дверь передняя правая","ремонт, подготовка, покраска",5.5,10600],
+    "krysha":["Крыша","рихтовка, подготовка, покраска",8,16800],
+    "dver-zl":["Дверь задняя левая","ремонт, подготовка, покраска",5.5,10600],
+    "dver-zp":["Дверь задняя правая","ремонт, подготовка, покраска",5.5,10600],
+    "krylo-zl":["Крыло заднее левое","переварка или ремонт, покраска",7,13500],
+    "bagazhnik":["Крышка багажника","рихтовка, подготовка, покраска",6,12200],
+    "krylo-zp":["Крыло заднее правое","переварка или ремонт, покраска",7,13500],
+    "bamper-z":["Бампер задний","ремонт, подготовка, покраска",4.5,8900]
+  };
+  var sel=[], rows=document.getElementById('rows');
+  var d=new Date();
+  document.getElementById('date').textContent=
+    String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+
+  function money(n){return n.toLocaleString('ru-RU')+' ₽';}
+  function hours(n){return n.toFixed(1).replace('.',',');}
+  function daysFor(h){ if(!h) return '—'; var v=Math.max(1,Math.ceil(h/3.2));
+    var w=v%10, t=v%100; var word=(w===1&&t!==11)?'день':((w>=2&&w<=4)&&(t<10||t>=20))?'дня':'дней';
+    return v+' '+word; }
+
+  function render(fresh){
+    rows.innerHTML='';
+    if(!sel.length){
+      var e=document.createElement('tr'); e.className='empty';
+      e.innerHTML='<td colspan="3">Детали не выбраны. Отметьте повреждения на схеме слева.</td>';
+      rows.appendChild(e);
+    } else {
+      sel.forEach(function(k){
+        var p=P[k], tr=document.createElement('tr');
+        if(k===fresh) tr.className='in';
+        tr.innerHTML='<td>'+p[0]+'<small>'+p[1]+'</small></td>'+
+                     '<td class="n">'+hours(p[2])+'</td><td class="n">'+money(p[3])+'</td>';
+        rows.appendChild(tr);
+      });
+    }
+    var h=sel.reduce(function(a,k){return a+P[k][2];},0);
+    var s=sel.reduce(function(a,k){return a+P[k][3];},0);
+    document.getElementById('cnt').textContent=sel.length;
+    document.getElementById('nh').textContent=hours(h);
+    document.getElementById('days').textContent=daysFor(h);
+    document.getElementById('sum').textContent=money(s);
+    document.getElementById('num').textContent=sel.length?String(1200+sel.length*7):'0000';
+  }
+
+  document.querySelectorAll('.panel').forEach(function(el){
+    var k=el.getAttribute('data-p'), p=P[k];
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+    el.setAttribute('aria-pressed','false');
+    el.setAttribute('aria-label',p[0]+', '+p[3].toLocaleString('ru-RU')+' рублей');
+    function toggle(){
+      var i=sel.indexOf(k), fresh=null;
+      if(i>-1){sel.splice(i,1); el.setAttribute('aria-pressed','false');}
+      else {sel.push(k); el.setAttribute('aria-pressed','true'); fresh=k;}
+      render(fresh);
+    }
+    el.addEventListener('click',toggle);
+    el.addEventListener('keydown',function(ev){
+      if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();toggle();}
+    });
+  });
+
+  document.getElementById('clr').addEventListener('click',function(){
+    sel=[]; document.querySelectorAll('.panel').forEach(function(el){el.setAttribute('aria-pressed','false');});
+    render();
+  });
+
+  var b=document.getElementById('t');
+  b.addEventListener('click',function(){
+    var on=document.body.classList.toggle('seo');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.textContent=on?'Скрыть пояснения':'Показать пояснения';
+  });
+
+  render();
+})();
+</script>
