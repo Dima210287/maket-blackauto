@@ -73,16 +73,20 @@ h1,h2,h3{margin:0;font-family:var(--cond);font-weight:700;text-wrap:balance;lett
 
 /* ---------- листы наряда: структура сайта ---------- */
 .sheets{padding-block:15px}
-.sheets .cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;
-  text-transform:uppercase;color:var(--print-3)}
+.cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--print-3);display:block}
 .sheets ol{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;
   gap:7px 24px;font-family:var(--mono);font-size:13px;letter-spacing:.03em;
   color:var(--print-3)}
 .sheets li[aria-current]{color:var(--print);font-weight:700}
 .sheets li[aria-current] em{font-style:normal;font-weight:400;color:var(--pen)}
+@media (max-width:860px){
+  .sheets ol{gap:4px 16px;font-size:12.5px}
+}
 
 /* ---------- заголовок документа ---------- */
 .title{padding-block:26px 22px}
+.title .cap{margin-bottom:11px}
 .title h1{font-size:clamp(28px,5vw,54px);line-height:1.02;text-transform:uppercase;max-width:16ch}
 .title p{margin-top:14px;max-width:56ch;font-size:17px;color:var(--print-3)}
 
@@ -235,25 +239,12 @@ body.seo .note{display:block}
     </div>
   </div>
 
-  <div class="pad sheets rule">
-    <span class="cap">Листы наряда · страницы сайта</span>
-    <ol>
-      <li aria-current="page">01 Кузовной ремонт <em>— этот лист</em></li>
-      <li>02 Покраска</li>
-      <li>03 Полировка</li>
-      <li>04 Сварка и геометрия</li>
-      <li>05 Наши работы</li>
-      <li>06 Вакансии</li>
-    </ol>
-    <div class="note"><b>Зачем так</b>Поиск ранжирует страницы, а не сайты: одна страница
-      не может стоять сразу по «кузовной ремонт Омск» и «покраска авто Омск». Поэтому под
-      каждый запрос — свой лист, собранный по этой же форме. Здесь показан лист 01.</div>
-  </div>
-
   <div class="pad title rule-2">
-    <h1>Заказ-наряд<br>на кузовной ремонт</h1>
+    <span class="cap">Предварительный расчёт · без заявки и звонка</span>
+    <h1>Кузовной ремонт<br>в Омске</h1>
     <p>Отметьте повреждённые детали на схеме — увидите работы, нормо-часы, сумму и срок
-      до того, как позвоните. Осмотр и точный расчёт в цехе — бесплатно.</p>
+      до того, как позвоните. Ничего заполнять и отправлять не нужно. Осмотр и точный
+      расчёт в цехе — бесплатно.</p>
     <div class="note"><b>Зачем так</b>Вся ниша прячет цену за «оставьте заявку — перезвоним».
       Главный страх клиента при этом — что назовут одну сумму, а возьмут другую. Документ,
       который считает при нём, снимает этот страх раньше, чем начнётся разговор о цене.</div>
@@ -466,6 +457,21 @@ body.seo .note{display:block}
     <div class="note"><b>Зачем так</b>Адрес, телефон и часы — обычным текстом, а не картинкой:
       по ним поиск связывает сайт с карточками в 2ГИС и Яндекс.Картах, и вы начинаете
       показываться по запросам с районом и «рядом со мной».</div>
+  </div>
+
+  <div class="pad sheets rule">
+    <span class="cap">Листы наряда · страницы сайта</span>
+    <ol>
+      <li aria-current="page">01 Кузовной ремонт <em>— этот лист</em></li>
+      <li>02 Покраска</li>
+      <li>03 Полировка</li>
+      <li>04 Сварка и геометрия</li>
+      <li>05 Наши работы</li>
+      <li>06 Вакансии</li>
+    </ol>
+    <div class="note"><b>Зачем так</b>Поиск ранжирует страницы, а не сайты: одна страница
+      не может стоять сразу по «кузовной ремонт Омск» и «покраска авто Омск». Поэтому под
+      каждый запрос — свой лист, собранный по этой же форме. Здесь показан лист 01.</div>
   </div>
 
   <div class="pad tail">
